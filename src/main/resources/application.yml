@@ -1,0 +1,28 @@
+server:
+  port: 8089
+
+spring:
+  profiles:
+    active: @suffix@
+  application:
+    name: es-qp
+  servlet:
+    encoding:
+      charset: UTF-8
+      force-response: true
+      enabled: true
+  config:
+    import:
+      - optional:classpath:.env[.properties]
+  ai:
+    model:
+      # Spring AI 2.x 支持多模型共存，显式声明当前激活的聊天模型提供商
+      chat: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          # 指定使用的 Gemini 模型名称（如 gemini-2.5-flash，具体以 AI Studio 可用列表为准）
+          model: gemini-3.5-flash-lite
+          # 控制回复随机性，0.7 适合通用对话
+          temperature: 0.7
