@@ -1,8 +1,12 @@
 package com.xujiajun.qp.controller;
 
+import com.xujiajun.core.entity.ResponseData;
 import com.xujiajun.qp.compose.service.DemoChatService;
+import com.xujiajun.qp.compose.service.DemoQPRouteService;
 import com.xujiajun.qp.compose.service.DemoSearchService;
-import com.xujiajun.qp.model.ResponseData;
+import com.xujiajun.qp.model.ProductExtractResult;
+import com.xujiajun.qp.model.dto.ChatMetaDTO;
+import com.xujiajun.qp.model.vo.LlmIntentVO;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,21 +20,24 @@ public class ApiController {
 
     private final DemoChatService demoChatService;
     private final DemoSearchService demoSearchService;
+    private final DemoQPRouteService qpRouteService;
 
     public ApiController(DemoChatService demoChatService,
-                         DemoSearchService demoSearchService) {
+                         DemoSearchService demoSearchService,
+                         DemoQPRouteService qpRouteService) {
         this.demoChatService = demoChatService;
         this.demoSearchService = demoSearchService;
+        this.qpRouteService = qpRouteService;
     }
 
     @GetMapping(value = "/chat/sync")
-    public ResponseData syncChatDemo(@RequestParam("message") String message) {
+    public ResponseData<String> syncChatDemo(@RequestParam("message") String message) {
         String res = demoChatService.syncChat("电商智能导购助手", message);
         return ResponseData.success(res);
     }
 
     @GetMapping(value = "/chat/meta")
-    public ResponseData syncChatData(@RequestParam("message") String message) {
+    public ResponseData<ChatMetaDTO> syncChatData(@RequestParam("message") String message) {
         return ResponseData.success(demoChatService.getChatMeta("电商智能导购助手", message));
     }
 
@@ -40,7 +47,13 @@ public class ApiController {
     }
 
     @GetMapping(value = "/chat/extract")
-    public ResponseData extractDemo(@RequestParam("query") String query) {
-        return ResponseData.success(demoSearchService.extract(query));
+    public ResponseData<ProductExtractResult> extractDemo(@RequestParam("query") String query) {
+        return ResponseData.success(demoSearchService.tryExtract(query)
+                .orElseGet(ProductExtractResult::empty));
+    }
+
+    @GetMapping(value = "/qp/route")
+    public ResponseData<LlmIntentVO> intentDemo(@RequestParam("query") String query) {
+        return ResponseData.success(qpRouteService.route(query));
     }
 }

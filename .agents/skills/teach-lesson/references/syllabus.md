@@ -23,16 +23,16 @@
 
 - [x] **第 1 课：项目初始化与大模型最小接入**
   - 知识点：Spring Boot 4 + Spring AI 2.x 依赖与配置、代理配置（访问 Gemini API）、`ChatClient` 核心抽象、大模型核心参数（Temperature / Top-P / Token / Context Window）、同步调用 vs **SSE 流式输出**。
-- [ ] **第 2 课：Prompt 工程与结构化输出（Structured Output）** 🔥 **重点**
+- [x] **第 2 课：Prompt 工程与结构化输出（Structured Output）** 🔥 **重点**
   - 知识点：System / User / Few-Shot Prompt 设计、JSON Schema 约束、使用 Spring AI `StructuredOutputConverter` / `.entity(Class)` 让大模型稳定输出可反序列化的 Java Record/POJO（这是后续 Query Parsing 的地基）。
-- [ ] **【阶段一考核】**：概念问答 + 实战小测（编写一个带流式输出和结构化商品标签提取接口的 Spring Boot Demo）。
+- [x] **【阶段一考核】**：概念问答 + 实战小测（编写一个带流式输出和结构化商品标签提取接口的 Spring Boot Demo）。
 
 ---
 
 ## 第二阶段：Query Parsing 核心实战（核心亮点）
 > **阶段目标**：掌握生产级搜索系统“查询理解（Query Understanding）”的分层架构，把模糊的自然语言转化为精准的检索意图与结构化查询指令。
 
-- [ ] **第 3 课：Query Parsing 架构设计与意图路由（Intent Routing）** 🔥 **核心重点**
+- [x] **第 3 课：Query Parsing 架构设计与意图路由（Intent Routing）** 🔥 **核心重点**
   - 知识点：什么是 Query Parsing、规则/词典/传统 NLP 与 LLM 的分工边界（为什么不能全靠 LLM）、电商常见意图分类（搜商品 / 问售后政策 / 商品对比 / 闲聊）、基于路由的请求分发设计。
 - [ ] **第 4 课：多轮对话改写与结构化条件抽取（Self-Querying）** 🔥 **核心重点**
   - 知识点：多轮会话指代消解（结合 Valkey 存储短期会话历史）、Query 拆解与同义词归一化、从自然语言抽取 `SearchPlan`（品牌/类目 Filter、价格 Range、否定条件 `must_not`、排序意图 Sort + 核心语义 Query）。
@@ -63,3 +63,11 @@
 - [ ] **第 10 课（拓展）：封装 MCP Server & `pgvector` 快速对比**
   - 知识点：MCP（Model Context Protocol）核心概念，把你的商品搜索/知识库能力封装为标准 MCP Server 供外部 Agent 调用；快速体验 `pgvector` 并总结 ES vs PG 向量选型边界。
 - [ ] **【阶段四终极考核】**：输出一份完整的检索评测对比报告（纯 BM25 vs 纯向量 vs Query Parsing + 混合检索）+ 系统架构复盘问答（模拟高级 Java AI 工程面试）。
+
+---
+
+## 生产级可选加餐（主线打通后按需升级）
+- [ ] **加餐 1：L2 规则引擎生产级升级（责任链 + AC 自动机 + Nacos 3.2.4 词典热更新）**
+  - 知识点：用责任链模式重构可插拔规则链（空值/闲聊/SKU编码/售后互斥规则）、引入 `aho-corasick` 实现万级词典 `O(n)` 匹配与实体预标注、接入远程 Nacos 配置中心 + `volatile` 双缓冲实现词典无锁热更新，并用阶段四评测集量化对比规则拦截率、误杀率与耗时收益。
+- [ ] **加餐 2：MySQL + Canal / RocketMQ 实时增量同步向量化入库**
+  - 知识点：结合远程虚拟机的 MySQL 8.4、Canal 1.1.8 与 RocketMQ 5.5.1，搭建商品主数据变更 → 异步向量化 → ES 9.5 实时更新的生产级数据管道。

@@ -4,10 +4,8 @@ import com.xujiajun.qp.compose.service.DemoChatService;
 import com.xujiajun.qp.model.dto.ChatMetaDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.AbstractMessage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
@@ -61,8 +59,7 @@ public class DemoChatServiceImpl implements DemoChatService {
         }
         Usage usage = chatResponse.getMetadata().getUsage();
         String content = Optional.ofNullable(chatResponse.getResult())
-                .map(Generation::getOutput)
-                .map(AbstractMessage::getText)
+                .map(generation -> generation.getOutput().getText())
                 .orElse("");
         return new ChatMetaDTO(content, usage.getPromptTokens(), usage.getCompletionTokens(), usage.getTotalTokens());
     }

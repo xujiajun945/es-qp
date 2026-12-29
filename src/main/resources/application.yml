@@ -14,6 +14,27 @@ spring:
   config:
     import:
       - optional:classpath:.env[.properties]
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      username: ${REDIS_USERNAME}
+      password: ${REDIS_PASSWORD}
+      port: 6379
+      timeout: 3000ms
+      connect-timeout: 1000ms
+      client-name: ${spring.application.name}
+      database: 0
+      client-type: lettuce
+      lettuce:
+        shutdown-timeout: 100ms
+        pool:
+          enabled: true
+          max-active: 10
+          max-idle: 10
+          max-wait: -1ms
+          min-idle: 5
+          # 后台“空闲连接清理线程”的巡检间隔时间
+          time-between-eviction-runs: 1m
   ai:
     model:
       # Spring AI 2.x 支持多模型共存，显式声明当前激活的聊天模型提供商
