@@ -1,7 +1,9 @@
 package com.xujiajun.qp.compose.handle;
 
+import com.xujiajun.qp.model.IntentHandleResult;
 import com.xujiajun.qp.model.constant.QueryIntent;
 import com.xujiajun.qp.model.dto.LlmIntentDTO;
+import com.xujiajun.qp.model.dto.QueryRewriteDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumMap;
@@ -29,10 +31,7 @@ public class IntentRouter {
         }
     }
 
-    public String handle(String query, LlmIntentDTO intentDTO) {
-        QueryIntent queryIntent = intentDTO.confidence() != null && intentDTO.confidence() < 0.6d
-                ? QueryIntent.PRODUCT_SEARCH
-                : intentDTO.intent();
-        return handlerMap.get(queryIntent).handle(query, intentDTO);
+    public IntentHandleResult handle(QueryRewriteDTO query, LlmIntentDTO intentDTO) {
+        return handlerMap.get(intentDTO.routedIntent()).handle(query, intentDTO);
     }
 }

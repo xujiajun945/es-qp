@@ -26,4 +26,22 @@ public class LlmQueryManager {
                 .call()
                 .entity(target);
     }
+
+    public <T> T queryRewrite(String history, String query, Resource prompts, Class<T> target) {
+        return chatClient
+                .prompt()
+                .system(prompts)
+                .user(user -> user
+                        .text("""
+                        用户历史对话：{history}，
+                        请将用户查询进行改写：{query}
+                        """)
+                        .param("history", history)
+                        .param("query", query)
+                )
+                .options(ChatOptions.builder()
+                        .temperature(0.1d))
+                .call()
+                .entity(target);
+    }
 }

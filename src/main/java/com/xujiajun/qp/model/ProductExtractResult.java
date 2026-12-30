@@ -28,20 +28,20 @@ public record ProductExtractResult(
         @JsonPropertyDescription("排序意图：DEFAULT(默认), PRICE_ASC(便宜/性价比), PRICE_DESC(高端/贵), SALES_DESC(热销/销量高)")
         SortIntent sortIntent
 ) {
-        public ProductExtractResult {
-                brands = brands != null ? brands : List.of();
-                excludeBrands = excludeBrands != null ? excludeBrands : List.of();
-                tags = tags != null ? tags : List.of();
-                sortIntent = sortIntent != null ? sortIntent : SortIntent.DEFAULT;
-        }
+    public ProductExtractResult {
+        brands = brands != null ? brands : List.of();
+        excludeBrands = excludeBrands != null ? excludeBrands : List.of();
+        tags = tags != null ? tags : List.of();
+        sortIntent = sortIntent != null ? sortIntent : SortIntent.DEFAULT;
+    }
 
-        public static ProductExtractResult empty() {
-            return new ProductExtractResult(null,
-                    List.of(),
-                    List.of(),
-                    null,
-                    null,
-                    List.of(),
-                    SortIntent.DEFAULT);
-        }
+    public static ProductExtractResult empty() {
+        return new ProductExtractResult(null,
+                List.of(),
+                List.of(),
+                null,
+                null,
+                List.of(),
+                SortIntent.DEFAULT);
+    }
 }

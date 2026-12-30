@@ -1,48 +1,34 @@
 package com.xujiajun.qp.compose.service.impl;
 
 import com.xujiajun.qp.compose.handle.IntentRouter;
-import com.xujiajun.qp.compose.handle.RuleIntentClassifier;
+import com.xujiajun.qp.compose.manager.QPRouteManager;
 import com.xujiajun.qp.compose.service.DemoQPRouteService;
-import com.xujiajun.qp.compose.service.DemoSearchService;
-import com.xujiajun.qp.model.LlmIntentOutput;
-import com.xujiajun.qp.model.constant.QueryIntent;
+import com.xujiajun.qp.model.IntentHandleResult;
+import com.xujiajun.qp.model.QueryRewriteResult;
 import com.xujiajun.qp.model.dto.LlmIntentDTO;
+import com.xujiajun.qp.model.dto.QueryRewriteDTO;
 import com.xujiajun.qp.model.vo.LlmIntentVO;
 import org.springframework.stereotype.Service;
 
 @Service
 public class DemoQPRouteServiceImpl implements DemoQPRouteService {
 
-    private final RuleIntentClassifier ruleIntentClassifier;
-    private final DemoSearchService searchService;
+    private final QPRouteManager qpRouteManager;
     private final IntentRouter intentRouter;
 
-    public DemoQPRouteServiceImpl(RuleIntentClassifier ruleIntentClassifier,
-                                  DemoSearchService searchService,
+    public DemoQPRouteServiceImpl(QPRouteManager qpRouteManager,
                                   IntentRouter intentRouter) {
-        this.ruleIntentClassifier = ruleIntentClassifier;
-        this.searchService = searchService;
+        this.qpRouteManager = qpRouteManager;
         this.intentRouter = intentRouter;
     }
 
     @Override
     public LlmIntentVO route(String query) {
-        long start = System.currentTimeMillis();
-        LlmIntentDTO classify = ruleIntentClassifier.classify(query)
-                .orElseGet(() -> searchService.tryIntent(query)
-                       .map(intentOutput ->
-                               new LlmIntentDTO(intentOutput.intent(), intentOutput.confidence(),
-                                       intentOutput.reason(), "LLM", System.currentTimeMillis() - start))
-                       .orElseGet(() -> {
-                           LlmIntentOutput fallback = LlmIntentOutput.empty();
-                           return new LlmIntentDTO(fallback.intent(), fallback.confidence(), fallback.reason(),
-                                   "FALLBACK", System.currentTimeMillis() - start);
-                       }));
-        String handleResult = intentRouter.handle(query, classify);
-        String intent = classify.confidence() != null && classify.confidence() < 0.6d
-                ? QueryIntent.PRODUCT_SEARCH.name()
-                : classify.intent().name();
-        return new LlmIntentVO(intent, classify.confidence(),
-                classify.reason(), classify.source(), classify.costMs(), handleResult);
+        // 之前没有rewrite，mock一个
+        QueryRewriteDTO queryRewriteDTO = QueryRewriteDTO.of(query, QueryRewriteResult.fallback(query));
+        LlmIntentDTO llmIntentDTO = qpRouteManager.routeQuery(queryRewriteDTO.rewrittenQuery());
+        IntentHandleResult handleResult = intentRouter.handle(queryRewriteDTO, llmIntentDTO);
+        return new LlmIntentVO(llmIntentDTO.routedIntent().name(), llmIntentDTO.confidence(),
+                llmIntentDTO.reason(), llmIntentDTO.source(), llmIntentDTO.costMs(), handleResult.handlerResult());
     }
 }
